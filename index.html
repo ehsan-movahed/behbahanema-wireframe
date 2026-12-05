@@ -133,6 +133,119 @@
   <div id="appShell" class="relative w-full max-w-[430px] h-[100dvh] sm:h-[852px] bg-pearl sm:rounded-[40px] sm:border sm:border-slatex-200/80 shadow-float overflow-hidden flex flex-col">
 
     <!-- ========================================================= -->
+    <!-- نمای ۱: صفحه اصلی (بهبهانما × نومکس) -->
+    <!-- ========================================================= -->
+    <div id="viewHome" class="flex-1 overflow-y-auto no-scrollbar pb-28 spring-enter">
+      <!-- هدر مینیمال با وضعیت لحظه‌ای بهبهان -->
+      <header class="sticky top-0 z-20 bg-pearl/90 backdrop-blur-xl px-5 pt-4 pb-3">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+              <h1 class="text-[16px] font-extrabold text-charcoal tracking-tight">بهبهانما <span class="text-slatex-400 font-light">×</span> <span class="text-emerald-700">نومکس</span></h1>
+            </div>
+            <p id="liveClockSub" class="text-[11px] text-slatex-500 mt-0.5 tabular-nums">بهبهان • ۳۳° آفتابی</p>
+          </div>
+          <button onclick="openAddBusinessModal()" class="press-scale px-3 py-1.5 rounded-full bg-white text-charcoal text-[11px] font-bold shadow-soft hover:bg-emerald-50 hover:text-emerald-700 transition">
+            + ثبت شغل
+          </button>
+        </div>
+
+        <!-- جستجوی هوشمند یکپارچه (Command Search) -->
+        <div class="relative">
+          <div class="flex items-center bg-white rounded-2xl px-3.5 h-11 shadow-soft border border-slatex-100 focus-within:border-emerald-600/40 transition">
+            <svg class="w-4 h-4 text-slatex-400 shrink-0 ml-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+            <input
+              id="homeSearchInput"
+              type="text"
+              onfocus="showSmartSuggestions(true)"
+              oninput="handleSmartSearch(this.value)"
+              placeholder="جستجوی هوشمند خدمات، کافه یا تعمیرکار..."
+              class="w-full bg-transparent text-xs text-charcoal placeholder-slatex-400 focus:outline-none"
+            />
+            <button id="clearHomeSearchBtn" onclick="clearHomeSearch()" class="hidden text-xs text-slatex-400 hover:text-charcoal px-1.5">✕</button>
+          </div>
+
+          <!-- پنل پیشنهادهای معنایی آماده -->
+          <div id="smartSuggestPanel" class="hidden mt-2 p-2.5 rounded-2xl bg-white shadow-float border border-slatex-100 space-y-1.5">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-[10px] font-bold text-slatex-400">جستجوهای پیشنهادی بهبهان</span>
+              <button onclick="showSmartSuggestions(false)" class="text-[10px] text-slatex-400 hover:text-charcoal">بستن</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5 pt-0.5">
+              <button onclick="applySmartIntent('کولرم باد گرم می‌زنه', 'ac')" class="px-2.5 py-1 rounded-xl bg-pearl hover:bg-emerald-50 text-[11px] font-semibold text-charcoal hover:text-emerald-700 transition">❄️ کولرم باد گرم می‌زنه</button>
+              <button onclick="applySmartIntent('کافه دنج و سنتی', 'food')" class="px-2.5 py-1 rounded-xl bg-pearl hover:bg-emerald-50 text-[11px] font-semibold text-charcoal hover:text-emerald-700 transition">☕ کافه دنج و سنتی</button>
+              <button onclick="applySmartIntent('دیاگ و تعمیر خودرو', 'car')" class="px-2.5 py-1 rounded-xl bg-pearl hover:bg-emerald-50 text-[11px] font-semibold text-charcoal hover:text-emerald-700 transition">🚗 دیاگ و تعمیر خودرو</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="px-5 space-y-6 pt-2">
+        <!-- بخش دسته‌بندی‌های خدمات -->
+        <section>
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-xs font-extrabold text-charcoal">خدمات سریع شهر</h2>
+            <button id="expandCatsToggle" onclick="toggleMoreCategories()" class="text-[11px] font-bold text-emerald-700">دسته‌های بیشتر</button>
+          </div>
+          <div id="minimalCategoryGrid" class="grid grid-cols-3 gap-2.5"></div>
+        </section>
+
+        <!-- بخش کسب‌وکارهای منتخب بهبهان -->
+        <section>
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 class="text-xs font-extrabold text-charcoal">برگزیده‌های نومکس بهبهان</h2>
+              <p class="text-[10px] text-slatex-500 mt-0.5">لمس هر کارت برای مشاهده پروفایل و مسیر</p>
+            </div>
+            <button onclick="navigateTab('directory')" class="text-[11px] font-bold text-emerald-700">همه ←</button>
+          </div>
+          <div id="featuredBusinessesTrack" class="flex gap-3 overflow-x-auto no-scrollbar pb-1 -mx-5 px-5"></div>
+        </section>
+
+        <!-- بنر مینیمال نومکس -->
+        <section onclick="navigateTab('directory')" class="press-scale bg-charcoal text-white rounded-3xl p-4 shadow-soft flex items-center justify-between gap-3 cursor-pointer">
+          <div>
+            <span class="text-[10px] font-bold text-emerald-400">BIZNESTLY.IR</span>
+            <h3 class="text-xs font-extrabold mt-0.5">صفحه اختصاصی کسب‌وکارهای بهبهان</h3>
+            <p class="text-[11px] text-slate-300 mt-1">تماس مستقیم، آدرس روی نقشه و تعرفه خدمات</p>
+          </div>
+          <span class="px-3 py-2 rounded-2xl bg-emerald-600 text-white text-[11px] font-bold shrink-0">مشاهده ←</span>
+        </section>
+      </main>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- نمای ۲: دایرکتوری کامل کسب‌وکارهای بهبهان -->
+    <!-- ========================================================= -->
+    <div id="viewDirectory" class="hidden flex-1 overflow-y-auto no-scrollbar pb-28 spring-enter">
+      <header class="sticky top-0 z-20 bg-pearl/90 backdrop-blur-xl px-5 pt-4 pb-3">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h1 class="text-[16px] font-extrabold text-charcoal">کسب‌وکارهای بهبهان</h1>
+            <p class="text-[11px] text-slatex-500 mt-0.5">انتخاب و مشاهده پروفایل اختصاصی در نومکس</p>
+          </div>
+          <button onclick="openAddBusinessModal()" class="press-scale px-3 py-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-bold shadow-soft">
+            + ثبت کسب‌وکار
+          </button>
+        </div>
+        <div id="dirFilterPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </header>
+      <div id="directoryGrid" class="px-5 pt-1 space-y-3"></div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- نمای ۳: کسب‌وکارهای نشان‌شده -->
+    <!-- ========================================================= -->
+    <div id="viewSaved" class="hidden flex-1 overflow-y-auto no-scrollbar pb-28 spring-enter">
+      <header class="sticky top-0 z-20 bg-pearl/90 backdrop-blur-xl px-5 pt-4 pb-3">
+        <h1 class="text-[16px] font-extrabold text-charcoal">نشان‌شده‌های من</h1>
+        <p class="text-[11px] text-slatex-500 mt-0.5">دسترسی سریع به کسب‌وکارهای ذخیره‌شده</p>
+      </header>
+      <div id="savedListContainer" class="px-5 pt-1 space-y-3"></div>
+    </div>
+
+    <!-- ========================================================= -->
     <!-- نمای ۴: اکسپلور بهبهان (در تب اخبار - چیدمان نامتقارن) -->
     <!-- ========================================================= -->
     <div id="viewNews" class="hidden flex-1 overflow-y-auto no-scrollbar pb-28 spring-enter">
